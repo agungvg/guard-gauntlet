@@ -1,0 +1,3 @@
+# Core engine/CLI/MCP: zero dependencies (Python 3.11+ stdlib only).
+# Optional, for Future AGI local + hosted evals/Protect:
+agent-learning-kit==0.3.8
