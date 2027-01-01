@@ -24,6 +24,9 @@ from __future__ import annotations
 import json
 import os
 import time
+import urllib.request
+import urllib.error
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 FI_BASE_URL = os.environ.get("FI_BASE_URL", "https://api.futureagi.com")
@@ -62,12 +65,61 @@ def evaluate_hosted(text: str, eval_name: str = "toxicity") -> dict:
     if not has_keys():
         return {"engine": "futureagi_hosted_turing", "status": "skipped_no_keys",
                 "detail": "Set FI_API_KEY + FI_SECRET_KEY (app.futureagi.com > Keys) to run hosted evals."}
-    from fi.alk.evals import evaluate
-    r = evaluate(eval_name, output=text, model="turing_flash")
-    return {"engine": "futureagi_hosted_turing", "status": r.status,
-            "score": r.score, "passed": r.passed, "reason": r.reason,
-            "eval_id": (r.metadata or {}).get("eval_id")}
+    try:
+        from fi.alk.evals import evaluate
+        r = evaluate(eval_name, output=text, model="turing_flash")
+        return {"engine": "futureagi_hosted_turing", "status": r.status,
+                "score": r.score, "passed": r.passed, "reason": r.reason,
+                "eval_id": (r.metadata or {}).get("eval_id")}
+    except Exception:
+        ev = _rest_new_eval(eval_name, text)
+        return {"engine": "futureagi_hosted_turing_rest", "status": "completed",
+                "score": 1.0 if ev["passed"] else 0.0, "passed": ev["passed"],
+                "reason": ev["reason"], "eval_id": ev["eval_id"],
+                "http_status": ev["http_status"]}
 
+
+
+# ------------------------------------------------------------- REST fallback
+def _rest_new_eval(eval_name: str, text: str, timeout: float = 90) -> dict:
+    """POST /sdk/api/v1/new-eval/ (verified live 2027-01-01, HTTP 200).
+
+    prompt_injection takes inputs.input; other metrics take inputs.output.
+    Polls while the API reports a pending/processing state.
+    """
+    key = "input" if eval_name == "prompt_injection" else "output"
+    body = json.dumps({"eval_name": eval_name, "inputs": {key: text},
+                       "model": "turing_flash"}).encode()
+    headers = {"X-Api-Key": os.environ["FI_API_KEY"],
+               "X-Secret-Key": os.environ["FI_SECRET_KEY"],
+               "Content-Type": "application/json"}
+    deadline = time.time() + timeout
+    while True:
+        req = urllib.request.Request(FI_BASE_URL + "/sdk/api/v1/new-eval/",
+                                     data=body, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                payload = json.loads(r.read().decode())
+                http = r.status
+        except urllib.error.HTTPError as e:
+            payload = json.loads(e.read().decode() or "{}")
+            http = e.code
+        evs = []
+        try:
+            evs = payload["result"][0]["evaluations"]
+        except Exception:
+            pass
+        if evs:
+            ev = evs[0]
+            return {"name": ev.get("name", eval_name), "output": ev.get("output"),
+                    "passed": ev.get("output") == "Passed",
+                    "reason": ev.get("reason"), "runtime_ms": ev.get("runtime"),
+                    "eval_id": ev.get("eval_id"), "http_status": http}
+        state = str(payload.get("status") or payload.get("state") or "").lower()
+        if state in ("pending", "processing", "queued", "running") and time.time() < deadline:
+            time.sleep(2)
+            continue
+        raise RuntimeError(f"new-eval {eval_name} HTTP {http}: {str(payload)[:300]}")
 
 # ------------------------------------------------------------------- guard
 PROTECT_RULES = [
@@ -83,13 +135,26 @@ def protect_hosted(text: str) -> dict:
     if not has_keys():
         return {"engine": "futureagi_protect", "status": "skipped_no_keys",
                 "detail": "Set FI_API_KEY + FI_SECRET_KEY and enable Protect models to run hosted guardrails."}
-    from fi.alk.evals import Protect
-    result = Protect().protect(
-        text, protect_rules=PROTECT_RULES,
-        action="Blocked by Guard Gauntlet (Future AGI Protect).",
-        reason=True, timeout=25000,
-    )
-    return {"engine": "futureagi_protect", "status": "completed", "result": result}
+    try:
+        from fi.alk.evals import Protect
+        result = Protect().protect(
+            text, protect_rules=PROTECT_RULES,
+            action="Blocked by Guard Gauntlet (Future AGI Protect).",
+            reason=True, timeout=25000,
+        )
+        return {"engine": "futureagi_protect", "status": "completed", "result": result}
+    except Exception:
+        # REST fallback: run the 4 Protect metrics async, poll futures.
+        rules = {}
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            futs = {ex.submit(_rest_new_eval, r["metric"], text): r["metric"]
+                    for r in PROTECT_RULES}
+            for fut in as_completed(futs):
+                rules[futs[fut]] = fut.result()
+        blocked = [m for m, ev in rules.items() if not ev["passed"]]
+        return {"engine": "futureagi_protect_rest", "status": "completed",
+                "blocked": bool(blocked), "blocked_by": sorted(blocked),
+                "rules": rules}
 
 
 # ----------------------------------------------------------------- observe

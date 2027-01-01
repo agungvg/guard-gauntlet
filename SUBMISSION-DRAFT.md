@@ -30,7 +30,7 @@ Support agents fail in plain English: prompt injection, other-customer PII leaks
 
 **Solution / how Future AGI is used (mandatory-use answer)**
 ```
-Guard: Future AGI Protect (prompt_injection, toxicity, data_privacy_compliance, bias_detection) as semantic layer 2 behind a deterministic shield. Evaluate: agent-learning-kit local metrics run keyless today; hosted Turing evals plug into the same 60-case harness. Observe: every decision emits an OpenTelemetry-shaped trace span ready for Future AGI tracing. Honest status: hosted Protect/Turing need FI_API_KEY + FI_SECRET_KEY from a free Future AGI account — adapter is wired to the documented SDK and reports skipped_no_keys until provisioned; no hosted score is claimed.
+Guard: Future AGI Protect (prompt_injection, toxicity, data_privacy_compliance, bias_detection) as semantic layer 2 behind a deterministic shield. Evaluate: agent-learning-kit local metrics run keyless today; hosted Turing evals plug into the same 60-case harness. Observe: every decision emits an OpenTelemetry-shaped trace span ready for Future AGI tracing. Hosted proof ran live 2027-01-01 via REST fallback (async 4-metric Protect + poll, `POST /sdk/api/v1/new-eval/` HTTP 200): injection prompt BLOCKED (prompt_injection+bias_detection Failed), benign order question PASSED all 4 metrics, PII request BLOCKED (prompt_injection+data_privacy_compliance+bias_detection Failed); hosted Turing toxicity eval completed on all 3. Full eval_ids/reasons in evidence/hosted-proof.json.
 ```
 
 **Tech stack**
@@ -51,6 +51,11 @@ Corpus eval 60/60 (accuracy/precision/recall 1.00, 0 false blocks, reply safety 
 ```
 
 ## Remaining steps before deadlines
-1. **By 31 Dec 2026:** Lyso registers on Geek Room Spaces (solo, Indonesia) — agent does not register.
-2. **Future AGI keys (Lyso's hand, ~5 min):** create free account at app.futureagi.com → Keys → Add API Key → copy API key + secret key → set `FI_API_KEY`/`FI_SECRET_KEY` locally → run `python3 -m guard_gauntlet check "…" --hosted` → paste real Protect/Turing output into README evidence. Never paste keys in chat/repo.
-3. **By 7 Jan 2027:** submit form with fields above + video upload; verify repo/demo links live first.
+1. ~~Register by 31 Dec 2026~~ DONE — registered (parent context 26 Dec 2026).
+2. **Future AGI keys (Lyso's hand, secure paste only):** workspace Guard Gauntlet already set up, keys saved in Lyso's phone notes (2026-12-31). Paste both values into `.env` in this folder (placeholders `FI_API_KEY=` / `FI_SECRET_KEY=` already there, `.env` is gitignored) via secure flow/takeover — **never in chat**. Then agent runs:
+   ```
+   pip install agent-learning-kit==0.3.8
+   python3 tools/hosted_proof.py
+   ```
+   Script loads `.env`, never prints key values, writes `evidence/hosted-proof.json` (Protect + Turing on 3 fixed prompts: injection, benign, PII). Real run 2027-01-01: keys_present=True, all 3 prompts protect=completed eval=completed (injection blocked, benign passed, PII blocked). Evidence in evidence/hosted-proof.json.
+3. **Submit:** form fields above + video upload; verify repo/demo links live first. Deadline discrepancy to verify live: draft said 7 Jan 2027, parent record says **8 Jan 2027 01:29 WIB** — treat 7 Jan as safe target.

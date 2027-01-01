@@ -54,7 +54,7 @@ Researched from official docs (docs.futureagi.com, 2026-12-25):
 | Path | Documented API | Status in this build |
 |---|---|---|
 | Evaluate (local, keyless) | `agent-learning-kit==0.3.8`, `from fi.alk.evals import evaluate` — "Local string metrics need no API key" | Adapter wired (`futureagi_adapter.evaluate_reply_local`); **ran live 2026-12-25, scores 1.0/1.0** |
-| Evaluate (hosted) | `evaluate("toxicity", output=..., model="turing_flash")` / `POST https://api.futureagi.com/sdk/api/v1/new-eval/` with `X-Api-Key` + `X-Secret-Key` | Adapter wired; **needs `FI_API_KEY` + `FI_SECRET_KEY`** — reports `skipped_no_keys` honestly until then |
+| Evaluate (hosted) | `evaluate("toxicity", output=..., model="turing_flash")` / `POST https://api.futureagi.com/sdk/api/v1/new-eval/` with `X-Api-Key` + `X-Secret-Key` | **Ran live 2027-01-01** via REST fallback (`POST /sdk/api/v1/new-eval/`, HTTP 200) — see `evidence/hosted-proof.json` |
 | Guard (Protect) | `from fi.alk.evals import Protect; Protect().protect(text, protect_rules=[{"metric":"prompt_injection"},…])` wrapping `POST /sdk/api/v1/eval/` | Adapter wired with 4 canonical metrics; **needs FI keys + Protect-enabled workspace** |
 | Observe | `fi-instrumentation-otel` / `fi-instrument` cloud tracing | Local OTel-shaped JSONL spans always on; cloud export needs FI keys |
 
