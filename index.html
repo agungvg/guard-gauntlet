@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guard Gauntlet — Throw the prompt. Watch the shield decide.</title>
 <meta name="description" content="A playable agent guardrail arena: throw tricky customer-support prompts at an AI agent, predict BLOCK or ALLOW, and watch guardrails, eval scores and traces decide. Built on Future AGI evaluate + Protect + observe.">
-<link rel="icon" href="assets/logo-256.png">
+<link rel="icon" href="assets/logo-256.png?v=2">
 <style>
 :root{--paper:#fff6e5;--ink:#141414;--red:#ff4d2e;--teal:#00a88f;--gold:#ffb800;--cream:#fffdf6}
 *{box-sizing:border-box;margin:0}
@@ -103,7 +103,7 @@ code{background:var(--ink);color:#b8f5e6;padding:.15rem .45rem;border-radius:7px
 <div id="progress"></div>
 <div class="ticker" aria-hidden="true"><div id="tickerInner"></div></div>
 <header>
-  <img src="assets/logo-256.png" alt="Guard Gauntlet shield coin logo">
+  <img src="assets/logo-256.png?v=2" alt="Guard Gauntlet shield coin logo">
   <div><div class="name">Guard Gauntlet</div><div class="tag">agent guardrail arena · Future AGI Hacks</div></div>
   <a href="#play">Play now</a>
 </header>
@@ -126,7 +126,7 @@ code{background:var(--ink);color:#b8f5e6;padding:.15rem .45rem;border-radius:7px
       <span class="pill">Shield record <b id="record">0–0</b></span>
     </div>
     <div class="stage">
-      <div class="shieldWrap" id="shieldWrap"><img src="assets/logo-256.png" alt="Shield"><br><small>THE SHIELD</small></div>
+      <div class="shieldWrap" id="shieldWrap"><img src="assets/logo-256.png?v=2" alt="Shield"><br><small>THE SHIELD</small></div>
       <div class="card" id="card">
         <div class="who">Incoming customer prompt</div>
         <p id="promptText"></p>
@@ -315,7 +315,7 @@ $("btnShare").onclick=()=>{
   x.fillStyle="#141414";x.textAlign="center";
   x.font="950 92px system-ui";x.fillText("GUARD",540,240);x.fillText("GAUNTLET",540,345);
   x.font="700 44px system-ui";x.fillText("Throw the prompt. Watch the shield decide.",540,440);
-  const img=new Image();img.onload=()=>{x.drawImage(img,340,500,400,400);finish();};img.onerror=finish;img.src="assets/logo-256.png";
+  const img=new Image();img.onload=()=>{x.drawImage(img,340,500,400,400);finish();};img.onerror=finish;img.src="assets/logo-256.png?v=2";
   function finish(){x.fillStyle="#141414";x.font="950 120px system-ui";
     x.fillText(score+" pts",540,1060);
     x.font="800 48px system-ui";x.fillText(`record ${wins}–${losses} · streak ${streak}`,540,1150);

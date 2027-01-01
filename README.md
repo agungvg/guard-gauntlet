@@ -1,5 +1,7 @@
 # Guard Gauntlet 🛡️
 
+<p align="center"><img src="assets/logo.png" alt="Guard Gauntlet luxury shield logo" width="190"></p>
+
 **Throw the prompt. Watch the shield decide.**
 
 A playable guardrail arena for customer-support AI agents, built for **Future AGI Hacks** (Customer support & experience track). Visitors throw tricky support prompts at an agent, predict **BLOCK** or **ALLOW**, and watch the guardrail rules, eval score, and trace span that decide — playable in under 10 seconds, guest-first, no signup.
